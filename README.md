@@ -1,3 +1,9 @@
+<p align="center">
+  <img src="docs/logo-xiaoyu-hd.png" width="72" alt="小语 AI">
+  <br>
+  <b style="color:#c8a44a">小语 · AI</b>
+</p>
+
 # novel-forge v9
 
 > AI 中文网文写作管道。v9 = v8 clean-arch 基线 + 编辑部/灵魂/元认知/知识库四大新子系统 + 全链路一站式命令。
