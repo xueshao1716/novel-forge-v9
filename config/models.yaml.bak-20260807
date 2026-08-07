@@ -1,0 +1,253 @@
+# novel-forge v8 — 模型路由配置
+#
+# provider: 目前全走 volcengine ark Agent Plan（老公的 12 万套餐）
+# 每个 role 独立配 model + thinking + max_tokens + temperature
+#
+# 优先级：环境变量 NF_MODEL_<ROLE> > 这里的 model 字段 > LLM_MODEL 兜底
+# 环境变量 NF_THINKING_<ROLE>=on|off 可覆盖 thinking 开关
+
+defaults:
+  provider: ark-agent-plan
+  base_url: https://ark.cn-beijing.volces.com/api/plan/v3
+  timeout: 240
+
+# ============================================
+# 章节生产 4 阶段
+# ============================================
+roles:
+  # --- 起草 ---
+  # quick: 快出量，追求速度，关思考
+  # deep : 追求文笔，开思考，慢但好
+  draft_quick:
+    model: deepseek-v4-flash-260425
+    thinking: off              # 关思考 → 长文本快速产出
+    max_tokens: 8000
+    temperature: 0.9
+    fallback: [doubao-seed-1-6-flash-260615]
+
+  draft_deep:
+    model: deepseek-v4-pro-260425
+    thinking: on               # 开思考 → 布局+伏笔更精
+    max_tokens: 16000
+    temperature: 0.85
+    fallback: [glm-5-2-260617]
+
+  # --- 评审 ---
+  review_quick:
+    model: glm-5-2-flash
+    thinking: off
+    max_tokens: 4000
+    temperature: 0.4
+    fallback: [minimax-m3-turbo]
+
+  review_deep:
+    model: minimax-m3           # M3 上轮实测评审质量最好，抓到 AI 味具体到段号
+    thinking: on
+    max_tokens: 12000
+    temperature: 0.35
+    fallback: [glm-5-2-260617]
+
+  # --- 润稿 ---
+  # 关思考，走"直接改写" 模式，避免 max_tokens 被 reasoning 吃光
+  polish:
+    model: deepseek-v4-flash-260425
+    thinking: off
+    max_tokens: 16000
+    temperature: 0.7
+    fallback: [doubao-seed-1-6-flash-260615]
+
+  # --- 26 维审计 ---
+  # 全靠推理，开思考
+  audit:
+    model: glm-5-2-260617
+    thinking: on
+    max_tokens: 32000           # 26 维输出+推理需要大空间
+    temperature: 0.3
+    fallback: [minimax-m3]
+
+  # --- 修订器（audit issues → 修订后正文） ---
+  # 需要基于 audit 报告的低分维度做针对性修订，追求"改得准 + 保留原文骨架"，
+  # 开思考避免瞎写，max_tokens 12000 够放整章重写。
+  reviser:
+    model: minimax-m3
+    thinking: on
+    max_tokens: 12000
+    temperature: 0.55
+    fallback: [glm-5-2-260617, deepseek-v4-pro-260425]
+
+  # --- 复审（对比原始 audit issues 是否已被修订解决） ---
+  # 复用 audit 主模型，但独立配置一条，便于将来单独调整。
+  reaudit:
+    model: glm-5-2-260617
+    thinking: on
+    max_tokens: 32000
+    temperature: 0.3
+    fallback: [minimax-m3]
+
+  # --- 读者仿真：多行为评分（Phoenix 风格） ---
+  # 用来预测 continue/dwell/skip/drop/recommend 5 种读者行为概率。
+  # 需要"真人读者视角"的语感 + 强 JSON 遵循，用 minimax-m3-turbo 快版够用。
+  reader_behavior:
+    model: minimax-m3-turbo
+    thinking: off
+    max_tokens: 3000
+    temperature: 0.5
+    fallback: [glm-5-2-flash, doubao-seed-1-6-flash-260615]
+
+  # --- 读者仿真：爆款段落探测（banger detection） ---
+  # 从候选段挑真正能打人的一两段。要求强判断力 + JSON 输出。
+  reader_banger:
+    model: glm-5-2-flash
+    thinking: off
+    max_tokens: 2000
+    temperature: 0.4
+    fallback: [minimax-m3-turbo, doubao-seed-1-6-flash-260615]
+
+  # --- 章末复盘（playbook delta，写作规则蒸馏）---
+  reflect:
+    model: minimax-m3-turbo
+    thinking: off
+    max_tokens: 4000
+    temperature: 0.5
+    fallback: [glm-5-2-flash]
+
+  # --- 观察者：章末抽 6 类事实 → JSON ---
+  # 便宜快模型即可，要求强 JSON 遵循。
+  observer:
+    model: doubao-seed-2-0-pro-260215
+    thinking: off
+    max_tokens: 3000
+    temperature: 0.2
+    fallback: [minimax-m3-turbo, glm-5-2-flash]
+
+  # --- 反射器：事实 → TRUTH 增量指令 ---
+  # 要有取舍/合并/命名判断，用推理模型思考关。
+  reflector:
+    model: minimax-m3-turbo
+    thinking: off
+    max_tokens: 8000
+    temperature: 0.3
+    fallback: [glm-5-2-flash, doubao-seed-2-0-pro-260215]
+
+  # 主线规划——需要整体判断力 + 大 token 输出，用 minimax-m3 thinking on。
+  plot_plan:
+    model: minimax-m3
+    thinking: on
+    max_tokens: 16000
+    temperature: 0.55
+    fallback: [glm-5-2-260617, deepseek-v4-pro-260425]
+
+  # --- 角色生成 ---
+  character:
+    model: deepseek-v4-flash-260425
+    thinking: off
+    max_tokens: 8000
+    temperature: 0.8
+    fallback: [glm-5-2-flash]
+
+  # --- 意图编译器（章节焦点 + 爽感/伏笔比例 + 语气） ---
+  intent:
+    model: minimax-m3
+    thinking: off
+    max_tokens: 4000
+    temperature: 0.4
+    fallback: [minimax-m3-turbo, glm-5-2-flash]
+
+  # --- 章节卡（冲突/爽点/结算/钩子） ---
+  chapter_card:
+    model: doubao-seed-1-6-flash-260615
+    thinking: off
+    max_tokens: 3000
+    temperature: 0.5
+    fallback: [minimax-m3-turbo, glm-5-2-flash]
+
+  # --- 角色决策推演（Perceive → Retrieve → Decide → Intent） ---
+  # 每章 write 前跑，让每个活跃角色基于人格 + 记忆 + 场景做决策。
+  # 快版即可，关思考，纯 JSON 输出。
+  character_drive:
+    model: doubao-seed-1-6-flash-260615
+    thinking: off
+    max_tokens: 3000
+    temperature: 0.6
+    fallback: [glm-5-2-flash, minimax-m3-turbo]
+
+  # --- 5 层共进化（voice / world / characters / outline / canon） ---
+  # 冷启 + 章末增量 + 完成度评分都走这一个 role。
+  # 用 minimax-m3 开思考，需要"整体判断力 + 大 token 输出"。
+  layer_engine:
+    model: minimax-m3
+    thinking: on
+    max_tokens: 16000
+    temperature: 0.45
+    fallback: [glm-5-2-260617, deepseek-v4-pro-260425]
+
+  # --- 一般推理 ---
+  reasoning:
+    model: glm-5-2-260617
+    thinking: on
+    max_tokens: 16000
+    temperature: 0.3
+    fallback: [minimax-m3]
+
+  # --- 前文摘要（滚动 + 关键事实抽取，用于长文能力） ---
+  # 需要"整体把握 + 结构化产出"，用 minimax-m3 关思考，token 给足够写完 5 章滚动摘要。
+  summarizer:
+    model: minimax-m3
+    thinking: off
+    max_tokens: 6000
+    temperature: 0.4
+    fallback: [minimax-m3-turbo, glm-5-2-flash]
+
+  # --- 时间线校验（规则拿不准时回调 LLM 判定矛盾/时间跨度） ---
+  # 大多数时候只跑规则不调 LLM；调时用最快最便宜的。
+  timeline:
+    model: doubao-seed-1-6-flash-260615
+    thinking: off
+    max_tokens: 3000
+    temperature: 0.2
+    fallback: [minimax-m3-turbo, glm-5-2-flash]
+
+  # --- 反 AI 味改写（三级禁词命中 → 局部改写） ---
+  # 只换词/句式，不写新内容，快模型即可。
+  anti_detect:
+    model: doubao-seed-1-6-flash-260615
+    thinking: off
+    max_tokens: 4000
+    temperature: 0.5
+    fallback: [glm-5-2-flash, minimax-m3-turbo]
+
+  # --- 读者面板 3 视角点评（编辑 / 毒舌 / 普通读者） ---
+  # 三角色一次拼报输出，token 给足 8000。
+  reader_panel:
+    model: minimax-m3
+    thinking: off
+    max_tokens: 8000
+    temperature: 0.55
+    fallback: [glm-5-2-260617, minimax-m3-turbo]
+
+# ============================================
+# 可用模型清单（2026-07-14 实测 Agent Plan 支持）
+# ============================================
+available_models:
+  # 智谱
+  - name: glm-5-2-260617        # 旗舰，深思考，65k 上下文
+    supports_thinking: true
+  - name: glm-5-2-flash         # 快版
+    supports_thinking: false
+  - name: glm-5-2-thinking      # 显式思考版
+    supports_thinking: true
+  # DeepSeek
+  - name: deepseek-v4-pro-260425
+    supports_thinking: true     # 混合模式
+  - name: deepseek-v4-flash-260425
+    supports_thinking: true     # 混合模式，默认关
+  # MiniMax
+  - name: minimax-m3            # 旗舰
+    supports_thinking: true
+  - name: minimax-m3-turbo      # 快版
+    supports_thinking: false
+  # 豆包
+  - name: doubao-seed-2-0-pro-260215
+    supports_thinking: true
+  - name: doubao-seed-1-6-flash-260615
+    supports_thinking: false

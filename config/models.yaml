@@ -1,0 +1,144 @@
+defaults:
+  provider: deepseek
+  base_url: https://api.deepseek.com
+  timeout: 240
+roles:
+  draft_quick:
+    model: deepseek-v4-flash
+    thinking: false
+    max_tokens: 8000
+    temperature: 0.9
+  draft_deep:
+    model: deepseek-v4-pro
+    thinking: true
+    max_tokens: 16000
+    temperature: 0.85
+  review_quick:
+    model: deepseek-v4-flash
+    thinking: false
+    max_tokens: 4000
+    temperature: 0.4
+  review_deep:
+    model: deepseek-v4-pro
+    thinking: true
+    max_tokens: 12000
+    temperature: 0.35
+  polish:
+    model: deepseek-v4-flash
+    thinking: false
+    max_tokens: 16000
+    temperature: 0.7
+  audit:
+    model: deepseek-v4-pro
+    thinking: true
+    max_tokens: 32000
+    temperature: 0.3
+  reviser:
+    model: deepseek-v4-flash
+    thinking: true
+    max_tokens: 12000
+    temperature: 0.55
+  reaudit:
+    model: deepseek-v4-pro
+    thinking: true
+    max_tokens: 32000
+    temperature: 0.3
+  reader_behavior:
+    model: deepseek-v4-flash
+    thinking: false
+    max_tokens: 3000
+    temperature: 0.5
+  reader_banger:
+    model: deepseek-v4-flash
+    thinking: false
+    max_tokens: 2000
+    temperature: 0.4
+  reflect:
+    model: deepseek-v4-flash
+    thinking: false
+    max_tokens: 4000
+    temperature: 0.5
+  observer:
+    model: deepseek-v4-flash
+    thinking: false
+    max_tokens: 3000
+    temperature: 0.2
+  reflector:
+    model: deepseek-v4-flash
+    thinking: false
+    max_tokens: 8000
+    temperature: 0.3
+  plot_plan:
+    model: deepseek-v4-pro
+    thinking: true
+    max_tokens: 16000
+    temperature: 0.55
+  character:
+    model: deepseek-v4-pro
+    thinking: false
+    max_tokens: 8000
+    temperature: 0.8
+  intent:
+    model: deepseek-v4-pro
+    thinking: false
+    max_tokens: 4000
+    temperature: 0.4
+  chapter_card:
+    model: deepseek-v4-flash
+    thinking: false
+    max_tokens: 3000
+    temperature: 0.5
+  character_drive:
+    model: deepseek-v4-flash
+    thinking: false
+    max_tokens: 3000
+    temperature: 0.6
+  layer_engine:
+    model: deepseek-v4-pro
+    thinking: true
+    max_tokens: 16000
+    temperature: 0.45
+  reasoning:
+    model: deepseek-v4-pro
+    thinking: true
+    max_tokens: 16000
+    temperature: 0.3
+  summarizer:
+    model: deepseek-v4-flash
+    thinking: false
+    max_tokens: 6000
+    temperature: 0.4
+  timeline:
+    model: deepseek-v4-flash
+    thinking: false
+    max_tokens: 3000
+    temperature: 0.2
+  anti_detect:
+    model: deepseek-v4-flash
+    thinking: false
+    max_tokens: 4000
+    temperature: 0.5
+  reader_panel:
+    model: deepseek-v4-pro
+    thinking: false
+    max_tokens: 8000
+    temperature: 0.55
+available_models:
+- name: glm-5-2-260617
+  supports_thinking: true
+- name: glm-5-2-flash
+  supports_thinking: false
+- name: glm-5-2-thinking
+  supports_thinking: true
+- name: deepseek-v4-pro
+  supports_thinking: true
+- name: deepseek-v4-flash
+  supports_thinking: true
+- name: minimax-m3
+  supports_thinking: true
+- name: minimax-m3-turbo
+  supports_thinking: false
+- name: doubao-seed-2-0-pro-260215
+  supports_thinking: true
+- name: doubao-seed-1-6-flash-260615
+  supports_thinking: false

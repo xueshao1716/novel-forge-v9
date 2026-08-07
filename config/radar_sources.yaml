@@ -1,0 +1,69 @@
+# novel-forge v8 — 题材雷达数据源配置
+#
+# 每个 source 会被 domain/radar 依次扫描；HTTP 失败自动降级到内置 fallback 数据。
+# 加/删源就在这里改，代码不用动。
+
+sources:
+  qidian_rank:
+    name: 起点中文网-畅销榜
+    url: https://www.qidian.com/rank/hotsales/
+    type: web
+    max_items: 20
+
+  fanqie_rank:
+    name: 番茄小说-热搜榜
+    url: https://fanqienovel.com/rank/hot/
+    type: web
+    max_items: 20
+
+  douban_novel:
+    name: 豆瓣-小说热门
+    url: https://book.douban.com/subject_search?search_type=novel&cat=1001
+    type: web
+    max_items: 15
+
+  zhihu_topic:
+    name: 知乎-网文话题热榜
+    url: https://www.zhihu.com/topics/19551462/hot
+    type: web
+    max_items: 10
+
+# 常见网文标签分类（题材/设定/节奏 三类，共 30+ 个标签）
+tag_categories:
+  题材:
+    - 玄幻
+    - 修仙
+    - 都市
+    - 科幻
+    - 历史
+    - 军事
+    - 游戏
+    - 竞技
+    - 悬疑
+    - 轻小说
+    - 言情
+    - 同人
+  设定:
+    - 穿越
+    - 重生
+    - 系统
+    - 神豪
+    - 无敌
+    - 扮猪吃虎
+    - 末世
+    - 星际
+    - 灵气复苏
+    - 克苏鲁
+  节奏:
+    - 爽文
+    - 慢热
+    - 日常
+    - 无限流
+    - 诸天流
+
+# HTTP 请求参数
+http:
+  timeout: 15
+
+# 报告输出目录（相对 NF_PROJECT_ROOT）
+report_dir: BOOKS/_global/radar_reports

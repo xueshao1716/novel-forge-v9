@@ -1,0 +1,49 @@
+[project]
+name = "novel-forge"
+version = "9.0.0"
+description = "AI-assisted web novel writing pipeline — v9 全能力集成（editorial+soul+metacog+knowledge over v8 clean-arch）"
+authors = [{name = "xuexiaofeng"}]
+requires-python = ">=3.10"
+dependencies = [
+    "openai>=1.30.0",
+    "python-dotenv>=1.0.0",
+    "pyyaml>=6.0",
+    "tenacity>=8.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "hypothesis>=6.100",
+    "ruff>=0.5.0",
+    "radon>=6.0",
+    "vulture>=2.11",
+]
+
+[project.scripts]
+novel-forge = "cli.main:main"
+nf = "cli.main:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["cli*", "domain*", "domain_v9*", "infra*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.coverage.run]
+branch = true
+source = ["domain", "domain_v9", "infra", "cli"]
+
+[tool.coverage.report]
+fail_under = 60
+show_missing = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

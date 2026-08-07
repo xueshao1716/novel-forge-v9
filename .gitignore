@@ -1,0 +1,21 @@
+.env
+*.pyc
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+.venv/
+venv/
+BOOKS/*/RUNTIME/logs/
+BOOKS/*/RUNTIME/cost_ledger.jsonl
+BOOKS/*/RUNTIME/snapshots/
+.DS_Store
+Thumbs.db
+
+# 真实小说数据（不入库）
+BOOKS/
+novels/
